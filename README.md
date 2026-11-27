@@ -1,0 +1,106 @@
+<div align="center">
+
+<img src="desktop/public/favicon.png" width="96" height="96" alt="KivotosChat Logo" />
+
+# KivotosChat
+
+**~~I~~ We can fix that**
+
+一款跨平台 AI 角色对话、互动演出与双端文件/任务协作应用（Windows 桌面端 + Android 安卓端）
+
+[![Latest Release](https://img.shields.io/github/v/release/TokeTokee/KivotosChat?color=E11D2E&label=Release)](https://github.com/TokeTokee/KivotosChat/releases)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Android-09090B)
+![Desktop](https://img.shields.io/badge/Desktop-Tauri%202%20%2B%20Vue%203-24C8DB)
+![Android](https://img.shields.io/badge/Android-Kotlin%20%2B%20Compose-7F52FF)
+
+[下载安装包 (Releases)](https://github.com/TokeTokee/KivotosChat/releases) · [快速上手](#快速上手) · [仓库结构](#仓库结构) · [从源码构建](#从源码构建) · [免责声明](#免责声明)
+
+</div>
+
+---
+
+## 核心特性
+
+- **沉浸式角色对话与群聊**：支持单聊、多角色群聊接话与角色朋友圈/资料页，支持批量导入 SillyTavern V3 角色卡 ZIP，并原生适配透明背景表情包与灯箱预览。
+- **互动演出与世界线模式**：内置独立剧情与互动演出舞台，支持一键导入完整场景/立绘素材图集，并可开启严格世界线与角色在场状态追踪。
+- **酒馆助手兼容层与脚本扩展**：支持导入兼容层与自定义脚本/角色卡，双端本地持久化容量上限提升至 **1 GiB**。
+- **统一的助手与后端中心**：在一个界面集中切换本会话后端、一键全检所有助手在线状态，支持在任务卡片与文件卡片中**一键打开本地文件**：
+  - **Wi-Fi 文件助手**：同局域网免服务器直连，手机与电脑互传文件并协作完成文档生成任务；
+  - **高级 Wi-Fi 助手**：支持同 Wi-Fi 直连 `Wi-Fi 版 OpenClaw` / `Wi-Fi 版 Hermes`；
+  - **服务器转发模式**：配合自建 Linux 服务端，支持跨网设备同步及 `OpenClaw（服务器）` / `Hermes（服务器）`。
+
+---
+
+## 快速上手
+
+### 1. 下载成品安装包
+前往 **[GitHub Releases](https://github.com/TokeTokee/KivotosChat/releases)** 按需下载：
+
+| 附件 | 用途 |
+| :--- | :--- |
+| `KivotosChat_*_x64-setup.exe` | Windows 64 位电脑端安装程序 |
+| `KivotosChat-*-release.apk` | Android 手机端正式签名安装包（Android 8.0+） |
+| `Kivotos-Stage-Atlas.zip` | 互动演出素材图集（两端「互动演出 → 素材库 → 导入素材包」直接选择 ZIP） |
+| 角色卡合集 ZIP | 109 张 V3 角色卡（在「新建会话 / 角色目录 ＋ → 从角色卡批量创建」直接选择 ZIP） |
+| `KivotosChat-server.zip` | *(进阶)* Linux 自建同步/中转服务端部署包 |
+| `KivotosChat-PC-Service.zip` | *(进阶)* Windows 主电脑远程任务接收器 |
+
+### 2. 配置模型与双端协同
+1. 打开客户端「设置 → 模型配置」，填入兼容 OpenAI 协议的 API 地址、API Key 和模型名称。
+2. 手机与电脑连接同一 Wi-Fi 后，打开「助手与后端中心」（安卓端位于「工具」页），配对后即可使用 Wi-Fi 文件助手或局域网直连版 OpenClaw / Hermes。
+3. 如需跨网同步或公网远程执行电脑任务，可参考 Release 正文中的 Linux 服务端部署说明配置自建服务器与 HTTPS 反向代理。
+
+---
+
+## 仓库结构
+
+```text
+KivotosChat/
+├── desktop/                # Windows 桌面端（Tauri 2 + Rust + Vue 3 + TypeScript）
+│   ├── src/                # 前端界面与交互逻辑
+│   ├── src-tauri/          # Rust 后端、本地文件/同步与系统集成
+│   └── public/             # 静态资源与品牌图标
+└── android/                # Android 客户端（Kotlin + Jetpack Compose）
+    ├── app/                # 安卓主工程源码与资源
+    └── server/             # Linux 同步与中转服务端源码
+```
+
+---
+
+## 从源码构建
+
+### Windows 桌面端 (`desktop/`)
+环境要求：Node.js 20+、Rust 工具链、WebView2（Windows 10/11 通常已内置）。
+
+```powershell
+cd desktop
+npm install
+
+# 开发模式运行
+npm run tauri dev
+
+# 构建 Windows NSIS 安装包
+npm run tauri build -- --bundles nsis
+```
+
+### Android 安卓端 (`android/`)
+环境要求：JDK 17+、Android SDK（或直接使用 Android Studio 打开 `android/` 目录）。
+
+```powershell
+cd android
+
+# 构建 Debug 包
+.\gradlew.bat :app:assembleDebug
+
+# 构建未签名 Release 包（需使用你自己的签名密钥对齐并签名）
+.\gradlew.bat :app:assembleRelease '-Pkotlin.incremental=false'
+```
+
+---
+
+## 免责声明
+
+1. **非官方与版权声明**：本项目为个人学习与兴趣开发的开源软件，与《蔚蓝档案 / Blue Archive》及其版权方（NEXON Games、Yostar 等）无任何官方关联。相关角色卡与演出素材仅限个人学习与非商业用途，版权归原作者及版权方所有；如涉及侵权请联系仓库维护者及时移除。
+2. **AI 生成内容免责**：本软件不内置大模型服务，所有对话与文本均由用户自行配置的第三方大模型 API 生成，不代表开发者观点，请自行甄别其合法性与准确性。
+3. **本地执行与网络安全提示**：文件助手、OpenClaw / Hermes、PC 任务接收器及自建服务端涉及本机目录读写与网络传输。请仅在可信局域网或做好 HTTPS 与强访问令牌保护的自建环境中使用，并妥善保管 API Key、服务令牌与个人重要文件备份。
+4. **按“现状”提供（AS IS）**：本软件及配套工具包按“现状”免费提供，不附带任何明示或暗示的担保。因使用、配置错误、第三方脚本或第三方服务变动导致的任何直接或间接损失，均由使用者自行承担。
