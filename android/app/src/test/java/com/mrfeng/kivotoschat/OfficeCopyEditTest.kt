@@ -131,5 +131,5 @@ class OfficeCopyEditTest {
             assertTrue(report.note.contains("另有 1"))
         }
     }
-    @Test fun writeFixturesForIndependentOfficeReaders(){val root=File("C:/Users/MrFeng/Documents/Codex/2026-10-12/w1/work/office-copy-fixtures").apply{mkdirs()};val message=ChatMessage(text="# 库存\n\n|商品|数量|\n|---|---|\n|草莓牛奶|12|\n|茶|3|",mine=false);val arts=replyDeliveryArtifacts("库存",message,setOf("word","xlsx","pptx"));arts.forEach{a->val ext=a.name.substringAfterLast('.');val source=File(root,"source.$ext").apply{writeBytes(a.bytes)};editOfficeCopy(source,ext,OfficeCopyPlan(find="草莓牛奶",replacement="无糖茶"),File(root,"edited.$ext"))}}
+    @Test fun writeFixturesForIndependentOfficeReaders(){val root=File(System.getProperty("java.io.tmpdir"),"kivotos-office-copy-fixtures").apply{mkdirs()};val message=ChatMessage(text="# 库存\n\n|商品|数量|\n|---|---|\n|草莓牛奶|12|\n|茶|3|",mine=false);val arts=replyDeliveryArtifacts("库存",message,setOf("word","xlsx","pptx"));arts.forEach{a->val ext=a.name.substringAfterLast('.');val source=File(root,"source.$ext").apply{writeBytes(a.bytes)};editOfficeCopy(source,ext,OfficeCopyPlan(find="草莓牛奶",replacement="无糖茶"),File(root,"edited.$ext"))}}
 }

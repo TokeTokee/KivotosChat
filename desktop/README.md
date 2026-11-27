@@ -1,10 +1,10 @@
 # KivotosChat Desktop
 
-Windows 桌面端使用 Tauri 2、Vue 3、TypeScript 和 Rust。当前版本为 0.1.50，配套 Android 版本为 1.0.89。
+Windows 桌面端使用 Tauri 2、Vue 3、TypeScript 和 Rust。当前版本为 0.1.83，配套 Android 版本为 1.0.122。
 
 ## 运行
 
-在 VS Code 打开 `C:\kivotosApp`，在 PowerShell 运行：
+在 VS Code 打开仓库的 `desktop/` 目录，在 PowerShell 运行：
 
 ```powershell
 npm.cmd ci

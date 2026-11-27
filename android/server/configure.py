@@ -9,7 +9,7 @@ if os.path.exists(path):
     raise SystemExit('Configuration already exists; edit it deliberately rather than replacing the token.')
 key = getpass.getpass('DeepSeek API Key: ').strip()
 model = input('DeepSeek model (same model name as your working app): ').strip()
-ntfy = getpass.getpass('ntfy access token for feng: ').strip()
+ntfy = getpass.getpass('ntfy access token: ').strip()
 if not key or not model or not ntfy:
     raise SystemExit('All fields are required.')
 token = secrets.token_urlsafe(32)
