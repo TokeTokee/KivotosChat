@@ -42,13 +42,15 @@
 | `KivotosChat-*-release.apk` | Android 手机端正式签名安装包（Android 8.0+） |
 | `Kivotos-Stage-Atlas.zip` | 互动演出素材图集（两端「互动演出 → 素材库 → 导入素材包」直接选择 ZIP） |
 | 角色卡合集 ZIP | 109 张 V3 角色卡（在「新建会话 / 角色目录 ＋ → 从角色卡批量创建」直接选择 ZIP） |
+| `tavern-helper.json` | 酒馆助手兼容层插件（在两端「插件助手 → 酒馆助手与脚本」直接导入，也位于仓库 `desktop/plugins/tavern-helper/tavern-helper.json`） |
 | `KivotosChat-server.zip` | *(进阶)* Linux 自建同步/中转服务端部署包 |
 | `KivotosChat-PC-Service.zip` | *(进阶)* Windows 主电脑远程任务接收器 |
 
-### 2. 配置模型与双端协同
+### 2. 配置模型、脚本与双端协同
 1. 打开客户端「设置 → 模型配置」，填入兼容 OpenAI 协议的 API 地址、API Key 和模型名称。
-2. 手机与电脑连接同一 Wi-Fi 后，打开「助手与后端中心」（安卓端位于「工具」页），配对后即可使用 Wi-Fi 文件助手或局域网直连版 OpenClaw / Hermes。
-3. 如需跨网同步或公网远程执行电脑任务，可参考 Release 正文中的 Linux 服务端部署说明配置自建服务器与 HTTPS 反向代理。
+2. 如需运行酒馆脚本：在两端进入「插件助手 / 会话扩展 → 导入扩展或酒馆脚本」，先导入 **`tavern-helper.json`** 启用酒馆助手兼容层，再导入需要的脚本或带脚本的角色卡并开启开关即可。
+3. 手机与电脑连接同一 Wi-Fi 后，打开「助手与后端中心」（安卓端位于「工具」页），配对后即可使用 Wi-Fi 文件助手或局域网直连版 OpenClaw / Hermes。
+4. 如需跨网同步或公网远程执行电脑任务，可参考 Release 正文中的 Linux 服务端部署说明配置自建服务器与 HTTPS 反向代理。
 
 ---
 
