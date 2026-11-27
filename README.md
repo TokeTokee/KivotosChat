@@ -13,7 +13,7 @@
 ![Desktop](https://img.shields.io/badge/Desktop-Tauri%202%20%2B%20Vue%203-24C8DB)
 ![Android](https://img.shields.io/badge/Android-Kotlin%20%2B%20Compose-7F52FF)
 
-[下载安装包 (Releases)](https://github.com/TokeTokee/KivotosChat/releases) · [快速上手](#快速上手) · [仓库结构](#仓库结构) · [从源码构建](#从源码构建) · [免责声明](#免责声明)
+[下载安装包 (Releases)](https://github.com/TokeTokee/KivotosChat/releases) · [快速上手](#快速上手) · [仓库结构](#仓库结构) · [从源码构建](#从源码构建) · [致谢与免责](#开源致谢与免责声明)
 
 </div>
 
@@ -100,8 +100,17 @@ cd android
 
 ---
 
-## 免责声明
+## 开源致谢与免责声明
 
+### 酒馆助手兼容层与二次开发声明
+- 本项目提供的 `tavern-helper.json`（酒馆助手兼容层）及配套脚本支持，系参考 **SillyTavern** 与 **酒馆助手（Tavern Helper / JS-Slash-Runner）** 等社区公开接口规范进行的**第三方兼容适配与二次开发**，旨在让 KivotosChat 原生宿主能够运行常见的酒馆脚本、状态栏与模板，**并非 SillyTavern、酒馆助手或任何上游插件的官方版本，亦与原项目作者无官方隶属关系**。
+- **问题反馈边界**：凡在本软件中使用兼容层出现的脚本报错、界面差异或功能异常，均属于本项目的兼容适配问题，**请在本仓库提交 Issue，请勿前往 SillyTavern、酒馆助手、MVU 等上游项目打扰原作者**。
+- **上游致谢与开源许可**：
+  - 本项目严格尊重并保留所有上游项目与开源库的著作权及原始许可协议（完整许可全文见 `desktop/plugins/tavern-helper/` 目录下的 `*-LICENSE.txt`、`可选脚本/第三方来源与许可.txt` 以及 `tavern-helper.json` 内置的 `licenses` 字段）；
+  - 特别感谢 **SillyTavern** 社区、**酒馆助手（Tavern Helper）** 社区、**[MagVarUpdate (MVU)](https://github.com/MagicalAstrogy/MagVarUpdate)**（MIT License）、**[ST-Prompt-Template](https://github.com/zonde306/ST-Prompt-Template)** 以及 Vue、Pinia、jQuery、Lodash、EJS、Acorn、Showdown、YAML、Zod 等开源项目作者的贡献；
+  - 若任何上游作者或权利人认为存在署名疏漏、许可协议冲突或希望下架相关文件，请联系仓库维护者，将在第一时间核实并修正或移除。
+
+### 通用免责声明
 1. **非官方与版权声明**：本项目为个人学习与兴趣开发的开源软件，与《蔚蓝档案 / Blue Archive》及其版权方（NEXON Games、Yostar 等）无任何官方关联。相关角色卡与演出素材仅限个人学习与非商业用途，版权归原作者及版权方所有；如涉及侵权请联系仓库维护者及时移除。
 2. **AI 生成内容免责**：本软件不内置大模型服务，所有对话与文本均由用户自行配置的第三方大模型 API 生成，不代表开发者观点，请自行甄别其合法性与准确性。
 3. **本地执行与网络安全提示**：文件助手、OpenClaw / Hermes、PC 任务接收器及自建服务端涉及本机目录读写与网络传输。请仅在可信局域网或做好 HTTPS 与强访问令牌保护的自建环境中使用，并妥善保管 API Key、服务令牌与个人重要文件备份。
