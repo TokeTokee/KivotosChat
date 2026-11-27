@@ -1,0 +1,7 @@
+{
+  "type": "script",
+  "id": "kivotos-ejs-template",
+  "name": "EJS 模板接口",
+  "enabled": false,
+  "content": "const service=TavernHelper[Symbol.for('kivotos.template-service')]();\nconst books=TavernHelper[Symbol.for('kivotos.book-templates')];\nawait initializeGlobal('EjsTemplate',service);\nif(books){\n  const refresh=async()=>{await service.preload();const last=getLastMessageId();for(let i=Math.max(0,last-7);i<=last;i++)await books.renderFloor(i)};\n  for(const name of [tavern_events.CHARACTER_MESSAGE_RENDERED,tavern_events.MESSAGE_UPDATED,tavern_events.MESSAGE_SWIPED])eventOn(name,id=>books.renderFloor(id));\n  const changed=new Set();let timer;\n  eventOn('kivotos:tavern-helper:variables-updated',(scope,index)=>{\n    const id=scope==='message'?index:getLastMessageId();if(id<0)return;changed.add(id);\n    clearTimeout(timer);timer=setTimeout(async()=>{const ids=[...changed];changed.clear();for(const i of ids)await books.renderFloor(i)},30)\n  });\n  books.onChange(refresh);\n  await refresh();\n}"
+}

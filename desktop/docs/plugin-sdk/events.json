@@ -1,0 +1,42 @@
+{
+  "beforeRequest": {
+    "phase": "beforeRequest",
+    "method": "POST",
+    "resource": "chat/completions",
+    "body": {
+      "model": "sample-chat",
+      "stream": false,
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return the requested format."
+        },
+        {
+          "role": "user",
+          "content": "你好"
+        }
+      ]
+    },
+    "seq": 17,
+    "lastPatchId": null,
+    "url": "https://example.org/v1/chat/completions",
+    "headers": {
+      "content-type": "application/json",
+      "accept": "application/json"
+    }
+  },
+  "afterResponse": {
+    "phase": "afterResponse",
+    "model": "sample-chat",
+    "text": "  {\"story\":\"你好。\",\"phoneMessage\":\"\"}  ",
+    "seq": 17,
+    "reasoning": "",
+    "toolCalls": []
+  },
+  "expectedRequestPatch": {
+    "top_p": 0.9
+  },
+  "expectedResponsePatch": {
+    "text": "{\"story\":\"你好。\",\"phoneMessage\":\"\"}"
+  }
+}

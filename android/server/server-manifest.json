@@ -1,0 +1,12 @@
+{
+  "schema": "kivotos-proactive-server-package-v9",
+  "files": {
+    "server.py": "94a07af67706ffd9686b3d11b79274d314c2c8b8c0216d36de8b689a133a4f41",
+    "test_server.py": "57caa3b2abe617fd99a53854618a64acf29513c2eda1f8d82b2bcecaca4c044b",
+    "test_proactive.py": "ae3a321eae9b38a90d32cc9bca7d509d3eb6872137c13c291b02a935fa834589",
+    "test_presence.py": "c3bbc2193524b879262add45634b89735305fff1c475cb0183c035ec29c63da8",
+    "update-proactive.py": "9dde21c3edcca417a3f45465966963cb40a9b63907eda0460632116fed4c5952",
+    "update.sh": "7a9a863dffcb5527c385e57f3f659e5a3cd17f5d63d2e91d77cd69ff282fa35d",
+    "setup-qq.py": "dc7e0b732bf1b23903e36edf2fb599f7dc7a7d2a3f49dd65c13751d79cea7187"
+  }
+}

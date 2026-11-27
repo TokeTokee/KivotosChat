@@ -1,0 +1,30 @@
+{
+  "type": "script",
+  "enabled": false,
+  "name": "回顾与草稿",
+  "id": "1fdb6c03-5792-4c77-b790-613b61092d33",
+  "content": "eventOn(getButtonEvent('回顾末条'), async () => {\n  const latest = getChatMessages(-1)[0];\n  document.querySelector('output').textContent = latest ? latest.name + ' · ' + latest.message : '当前会话还没有消息';\n});\neventOn(getButtonEvent('填入草稿'), () => triggerSlash('/setinput 我们从刚才的话题继续吧。'));\neventOn(tavern_events.MESSAGE_RECEIVED, () => {\n  updateVariablesWith(state => ({ ...state, received: (state.received || 0) + 1 }), {type:'script'});\n});\n\neventOn(getButtonEvent('插入选项楼层'), async () => {\n  await createChatMessages([{role:'assistant', message:\"<!doctype html><html lang=\\\"zh-CN\\\"><body>\\n<p>下一条想怎么回？</p>\\n<button>我想继续刚才的话题。</button><button>先说说你的想法。</button>\\n<script>for (const button of document.querySelectorAll('main button')) button.onclick=()=>triggerSlash('/setinput '+button.textContent);</script>\\n</body></html>\"}]);\n});\n\neventOn(getButtonEvent('选择下一句'), async () => {\n  const line = await triggerSlash('/buttons labels=[\"聊聊刚才的事\", \"换个话题\"] 下一句想说什么？');\n  if (line) await triggerSlash('/setinput ' + line);\n});\n",
+  "info": "",
+  "button": {
+    "enabled": true,
+    "buttons": [
+      {
+        "name": "回顾末条",
+        "visible": true
+      },
+      {
+        "name": "填入草稿",
+        "visible": true
+      },
+      {
+        "name": "插入选项楼层",
+        "visible": true
+      },
+      {
+        "name": "选择下一句",
+        "visible": true
+      }
+    ]
+  },
+  "data": {}
+}

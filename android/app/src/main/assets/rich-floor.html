@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0}iframe{border:0;width:100%;display:block;height:96px}</style>
+<iframe title="角色卡状态栏" sandbox="allow-scripts"></iframe>
+<script>
+const frame=document.querySelector('iframe');let last=null,theme,px=96;
+const send=value=>frame.contentWindow.postMessage(value,'*');
+function runtime(){
+ const safeTheme=t=>{document.documentElement.style.colorScheme=t.dark?'dark':'light';document.documentElement.style.setProperty('--card-text',t.ink);document.documentElement.style.setProperty('--card-bg',t.bg);document.documentElement.style.fontSize=t.font+'px'};
+ function resize(){const viewportSized=/\b\d+(?:\.\d+)?(?:d|s|l)?vh\b/i.test(document.head.textContent+Array.from(document.querySelectorAll('[style]'),e=>e.getAttribute('style')).join(' '));const h=viewportSized?320:Math.min(480,Math.max(36,Math.ceil(document.body.getBoundingClientRect().height)));parent.postMessage({height:h},'*')}
+ new ResizeObserver(resize).observe(document.body);
+ const signature=n=>n.nodeType===1?[n.tagName,...n.getAttributeNames().sort().map(k=>[k,n.getAttribute(k)]),...(n.tagName==='SCRIPT'?[n.textContent]:[])]:n.nodeType;
+ let sourceText;
+ addEventListener('message',e=>{if(e.source!==parent)return;const d=e.data;if(d.theme)safeTheme(d.theme);
+ if(typeof d.source==='string'){
+   if(sourceText!==undefined && d.source!==sourceText){
+     const parse=s=>Array.from(new DOMParser().parseFromString(s,'text/html').body.childNodes);
+     const diffs=[];function compare(old,next,live){if(!old||!next||!live||JSON.stringify(signature(old))!==JSON.stringify(signature(next))||live.nodeType!==old.nodeType)return false;
+       if(old.nodeType===3){if(next.data!==old.data)diffs.push(()=>{live.data=next.data});return true}
+       if(old.childNodes.length!==next.childNodes.length||old.nodeName!==live.nodeName)return false;
+       return Array.from(old.childNodes).every((c,i)=>compare(c,next.childNodes[i],live.childNodes[i]))}
+     const a=parse(sourceText),b=parse(d.source);const head=s=>new DOMParser().parseFromString(s,'text/html').head.innerHTML;
+     const attrs=s=>JSON.stringify(signature(new DOMParser().parseFromString(s,'text/html').body));
+     if(attrs(sourceText)!==attrs(d.source)||a.length!==b.length||head(sourceText)!==head(d.source)||!a.every((n,i)=>compare(n,b[i],document.body.childNodes[i]))){parent.postMessage({reload:true},'*');return}
+     diffs.forEach(f=>f());
+   }sourceText=d.source
+ }resize()});
+ parent.postMessage({ready:true},'*');
+}
+function mount(){const src=new DOMParser().parseFromString(last,'text/html');
+ const style=src.createElement('style');style.textContent='html{color-scheme:light dark}body{margin:0;background:var(--card-bg,transparent);color:var(--card-text,inherit);font-family:system-ui}img{max-width:100%}';src.head.prepend(style);
+ const js=src.createElement('script');js.textContent='('+runtime.toString()+')()';src.body.append(js);frame.srcdoc='<!doctype html>'+src.documentElement.outerHTML}
+function update(data){if(!data||typeof data.html!=='string')return;theme=data.theme;const first=last===null;last=data.html;if(first)mount();else send({source:last,theme})}
+addEventListener('message',e=>{if(e.source===frame.contentWindow){const d=e.data??{};if(d.ready)send({source:last,theme});if(d.reload)mount();if(Number.isFinite(d.height)){px=Math.min(480,Math.max(36,d.height));frame.style.height=px+'px';parent.postMessage({floorHeight:px},'*');console.info('kivotos-floor-height:'+px)}}
+ else if(e.source===parent&&parent!==window)update(e.data)});
+</script>

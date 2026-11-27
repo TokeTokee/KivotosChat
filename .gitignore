@@ -1,0 +1,27 @@
+﻿# Desktop (Node / Vite / Tauri)
+node_modules/
+dist/
+src-tauri/target/
+desktop/build/
+.tmp/
+.env
+.env.*
+
+# Android (Gradle / Kotlin / Studio)
+.gradle/
+.idea/
+.kotlin/
+local.properties
+android/build/
+app/build/
+
+# Python / 临时文件 / 安装包与密钥
+__pycache__/
+*.log
+*.zip
+*.exe
+*.apk
+*.aab
+*.jks
+*.p12
+*.keystore

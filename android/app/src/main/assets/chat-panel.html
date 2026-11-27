@@ -1,0 +1,105 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' blob: https:;connect-src https:;style-src 'unsafe-inline' https:;img-src data: blob: https:;media-src blob: https:;font-src https:"><style>:root{color-scheme:light dark;font:14px system-ui}:root{--panel-accent:#34569a;--panel-line:#c4cede}@media(prefers-color-scheme:dark){:root{--panel-accent:#a9c2ff;--panel-line:#566279}}body{margin:3px 8px;color:CanvasText}#toast-container{font:inherit}#toast-container>div{padding:4px 8px;border-left:3px solid var(--panel-accent)}button{font:inherit;border:1px solid var(--panel-line);border-radius:8px;padding:4px 10px;margin:2px;background:transparent;color:inherit}output{white-space:pre-wrap}</style><main></main><output></output><script>
+let channel, snapshot, delivered, notify=()=>{}, receive=()=>{}, prepare=()=>[], ready=()=>{}, progress=()=>{}, initialized=false, activated=false, queued=[], pendingOpen=null, serial=Promise.resolve(), sequence=0;
+let draftChanged=()=>{}, draftValue;
+const requests=new Map();
+// A native toolbar click owns one delivery, even if the script registers its toggle later.
+function createConsoleDelivery(send, emit, timer=setTimeout, cancel=clearTimeout){
+ const delays=[250,500,900,1400,2000,2500];
+ let epoch=0, attempt=0, handle, currentName='', dynamicNames, opened=false, lastClick=null, ackSupported=false;
+ function stop(){cancel(handle);handle=undefined;opened=false;lastClick=null}
+ function schedule(){
+   if(!opened||!lastClick||handle||attempt>=delays.length)return;
+   if(!dynamicNames&&!ackSupported)return;
+   const ms=delays[attempt];
+   handle=timer(()=>{handle=undefined;if(!opened||!lastClick||lastClick.epoch!==epoch)return;attempt++;deliver(lastClick)},ms);
+ }
+ function deliver(click){
+   if(!opened||click.epoch!==epoch)return;
+   lastClick=click;
+   const label=dynamicNames?.[0]??(dynamicNames?click.fallback:click.label);
+   currentName='button:'+click.id+':'+label;
+   cancel(handle);handle=undefined;
+   Promise.resolve(emit(currentName)).then(()=>schedule()).catch(fail);
+ }
+ return {
+   open(click){if(click.epoch<=epoch)return;stop();epoch=click.epoch;opened=true;attempt=0;deliver(click)},
+   close(next){if(next>=epoch){epoch=next;stop()}},
+   report(type,value){
+     if(type==='consoleButtons'&&Array.isArray(value)){
+       const prev=dynamicNames?.join('\0');
+       dynamicNames=value.filter(s=>typeof s==='string'&&s.length);
+       if(opened&&lastClick&&prev!==dynamicNames.join('\0')){attempt=0;deliver(lastClick)}
+     }
+     if(type==='buttonAck'&&value?.name===currentName){
+       ackSupported=true;
+       if(value.handled){stop();send('consoleDelivered',{epoch,handled:true},epoch)}
+       else schedule();
+     }
+     if(type==='panel'&&value?.open){stop();send('consoleDelivered',{epoch,handled:true},epoch)}
+     send(type,value,epoch);
+   }
+ };
+}
+
+function apply(next){
+  serial=serial.then(async()=>{const old=delivered;delivered=next;snapshot={...next,shared:next.shared??snapshot.shared};await notify(old,next)}).catch(fail);
+}
+function request(type,value){
+  const id=++sequence;
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{requests.delete(id);reject(Error('模型请求超时'))},195000);
+    requests.set(id,{resolve,reject,timer});channel.postMessage({type,value,id});
+  });
+}
+function fail(e){const message=String(e?.message??e).slice(0,400);document.querySelector('output').textContent=message;channel?.postMessage({type:'scriptError',value:message})}
+window.addEventListener('error',e=>fail(e.message));window.addEventListener('unhandledrejection',e=>fail(e.reason));
+addEventListener('message',async e=>{
+ if(channel||e.source!==parent||!e.ports[0])return;
+ channel=e.ports[0];
+ const observer=new ResizeObserver(()=>channel.postMessage({type:'height',value:Math.ceil(document.body.getBoundingClientRect().height)+6}));observer.observe(document.body);
+ const hooks=new Map();let serialHook=0,observe=false;
+ const rights=e.data.rights??{};
+ function announce(){channel.postMessage({type:'requestHooks',value:{slots:[...hooks].map(([index,h])=>({index,phase:h.phase})),observe}})}
+ function registerRequestHook(h){
+   if(!rights.request||e.data.script.messageId)throw Error('请在会话扩展中为此脚本授权参与模型请求');
+   const keys=[];for(const phase of ['before','after'])if(typeof h?.[phase]==='function'){const index=++serialHook;hooks.set(index,{phase,fn:h[phase]});keys.push(index)}
+   announce();return ()=>{for(const id of keys)hooks.delete(id);announce()}
+ }
+ addEventListener('keydown',ev=>{if(ev.key==='Escape')consoleDelivery.report('panel',{open:false})});
+ const init=e.data;snapshot=delivered=init.context;draftValue=snapshot.draft??'';
+ channel.onmessage=e=>{
+   const data=e.data;
+   if(data.kind==='request'||data.kind==='response'){
+     const h=hooks.get(data.index);
+     Promise.resolve().then(()=>h?.fn(data.value)).then(value=>channel.postMessage({type:'requestResult',id:data.id,value:value??null})).catch(error=>channel.postMessage({type:'requestResult',id:data.id,error:String(error?.message??error).slice(0,160)}));return
+   }
+   if(data.kind==='consoleOpen'){if(initialized)consoleDelivery.open(data);else pendingOpen=data;return}
+   if(data.kind==='consoleClose'){if(pendingOpen&&data.epoch>=pendingOpen.epoch)pendingOpen=null;consoleDelivery.close(data.epoch);return}
+   if(data.kind==='diagnostic'){fail(data.value);return}
+   if(data.kind==='panelLimit'){init.panelMaxHeight=data.value;return}
+   if(data.kind==='hookWait'){init.fetchBridgeTimeout=data.value;return}
+   if(data.kind==='draft'){draftValue=data.value;draftChanged(draftValue);return}
+   if(data.kind==='prepare'){
+     Promise.resolve().then(()=>prepare(data.history)).then(parts=>channel.postMessage({type:'prepared',id:data.id,value:parts}))
+       .catch(error=>{fail(error);channel.postMessage({type:'prepared',id:data.id,value:[]})});
+     return;
+   }
+   if(data.kind==='progress'){Promise.resolve(progress(data.value)).catch(fail);return}
+   if(data.kind==='event'&&activated&&data.name==='kivotos:tavern-helper:services:1'){
+     Promise.resolve(receive(data.name,...data.args)).catch(fail);return
+   }
+   if(data.kind==='event'){if(initialized)serial=serial.then(()=>receive(data.name,...data.args)).catch(fail);else queued.push(data);return}
+   if(data.kind==='shared'){snapshot.shared=data.value;return}
+   if(data.kind==='result'){const pending=requests.get(data.id);if(!pending)return;requests.delete(data.id);clearTimeout(pending.timer);
+     if(data.error)pending.reject(Error(data.error));else pending.resolve(data.value);return;}
+   if(initialized)apply(data);else queued.push(data);
+ };
+ const consoleDelivery=createConsoleDelivery((type,value,epoch)=>channel.postMessage({type,value,epoch}),name=>receive(name));
+ const ctx={get current(){return snapshot},script:init.script,request,registerRequestHook,observeGeneration(v){if(rights.request&&observe!==!!v){observe=!!v;announce()}},features:{get panelMaxHeight(){return init.panelMaxHeight??260},get fetchBridgeTimeout(){return init.fetchBridgeTimeout??4500},uiSlots:1,sandbox:'opaque',requestHooks:rights.request?1:0,continuation:1,nativeTools:1,telemetry:rights.request?1:0,allowModelSwitch:rights.switch?1:0,overlayPanel:1,storage:true,promptHooks:true,structuredModel:true,nativeLibrary:true,nativeMessageRoles:true,bubbleActions:true,hostVersion:"KivotosChat Android 1.0.113"},onDraft(fn){draftChanged=fn;fn(draftValue)},onPrepare(fn){prepare=fn},onReady(fn){ready=fn},onProgress(fn){progress=fn},acceptRows(rows){snapshot={...snapshot,rows}},onEvent(fn){receive=fn},onChange(fn){notify=fn},post(type,value){consoleDelivery.report(type,value)}};
+ const run=async(source)=>{const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));try{return await import(url)}finally{URL.revokeObjectURL(url)}};
+ try{const ext=await run(init.runtime);await ext.activate(ctx);activated=true;
+ for(const msg of queued.filter(m=>m.name==='kivotos:tavern-helper:services:1'))Promise.resolve(receive(msg.name,...msg.args)).catch(fail);
+ queued=queued.filter(m=>m.name!=='kivotos:tavern-helper:services:1');
+ await run(init.script.content);await ready();initialized=true;for(const next of queued){if(next.kind==='event')serial=serial.then(()=>receive(next.name,...next.args)).catch(fail);else apply(next)}queued=[];channel.postMessage({type:'scriptReady'});if(pendingOpen){const click=pendingOpen;pendingOpen=null;consoleDelivery.open(click)}}catch(e){fail(e)}
+});
+</script>

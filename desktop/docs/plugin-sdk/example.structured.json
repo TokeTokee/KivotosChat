@@ -1,0 +1,14 @@
+{
+  "schema": "kivotos.plugin.v2",
+  "name": "私聊结构化示例",
+  "id": "example.structured",
+  "version": "1.0",
+  "effects": {
+    "toolPatch": true,
+    "headerPatch": true
+  },
+  "hooks": {
+    "beforeRequest": "if (!event.body.messages.some(m => m.role === 'user' && m.content === '/结构示例')) return null;\nconst fn = {\"name\": \"submit_dialogue\", \"parameters\": {\"type\": \"object\", \"properties\": {\"message\": {\"type\": \"string\"}}, \"required\": [\"message\"]}};\nreturn {tools:[{type:'function',function:fn}], tool_choice:{type:'function',function:{name:fn.name}}, headers:{'X-Session-Salt':'example'}, patchId:String(event.seq)};",
+    "afterResponse": "if (!event.toolCalls.length) return null;\nconst result = JSON.parse(event.text);\nreturn typeof result.message === 'string' ? {text:JSON.stringify({message:result.message}),reasoning:''} : null;"
+  }
+}

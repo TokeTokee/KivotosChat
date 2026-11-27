@@ -1,0 +1,1 @@
+export function createExtensionVault(id:string):{execute(request:Record<string,unknown>):Promise<unknown>;portableKeys(buckets:string[]):Promise<string[][]>;purge(scope:"extension"|"role"|"script",id?:string,keepSource?:boolean):Promise<boolean>;close():void};

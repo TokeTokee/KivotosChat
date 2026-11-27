@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+   Sample data extraction rules file; uncomment and customize as necessary.
+   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   for details.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="hermes-role-chat-v1.xml"/>
+        <exclude domain="sharedpref" path="hermes-phone-text-v1.xml"/>
+        <!-- TODO: Use <include> and <exclude> to control what is backed up.
+        <include .../>
+        <exclude .../>
+        -->
+        <exclude domain="file" path="workshop-pending.json"/>
+        <exclude domain="file" path="workshop-pending.tmp"/>
+        <exclude domain="sharedpref" path="model-network.xml"/>
+        <exclude domain="sharedpref" path="chat-extensions-v1.xml"/>
+        <exclude domain="sharedpref" path="local-reply-review.xml"/>
+        <exclude domain="root" path="app_webview/"/>
+    </cloud-backup>
+    <!--
+    <device-transfer>
+        <exclude domain="sharedpref" path="hermes-role-chat-v1.xml"/>
+        <exclude domain="sharedpref" path="hermes-phone-text-v1.xml"/>
+        <include .../>
+        <exclude .../>
+    </device-transfer>
+    -->
+    <device-transfer>
+        <exclude domain="file" path="workshop-pending.json"/>
+        <exclude domain="file" path="workshop-pending.tmp"/>
+        <exclude domain="sharedpref" path="model-network.xml"/>
+        <exclude domain="sharedpref" path="chat-extensions-v1.xml"/>
+        <exclude domain="sharedpref" path="local-reply-review.xml"/>
+        <exclude domain="root" path="app_webview/"/>
+    </device-transfer>
+</data-extraction-rules>

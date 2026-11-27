@@ -1,0 +1,6 @@
+# The stock test project uses this cache mirror because crates.io is slow on this connection.
+[source.crates-io]
+replace-with = "ustc"
+
+[source.ustc]
+registry = "sparse+https://mirrors.ustc.edu.cn/crates.io-index/"
